@@ -73,6 +73,35 @@ A diagram isn't formatted text. It's a visual argument that shows relationships,
 
 ---
 
+## Text Budget (Words Are the Failure Mode)
+
+Every word on the canvas competes with the structure. A comprehensive technical diagram should
+carry **~2,000 characters of text and rarely more than 3,000** — remarks shorter than that are
+where the diagram is still doing its job. A page of prose is not a diagram.
+
+**What earns its place** (Education Test): numbers, real endpoints, header names, config values,
+field names, error codes, citations, and the names of things. **What does not**: explanations,
+adjectives, background, "why it matters", and any line that restates the label next to it.
+
+- One line per node. If a node needs a second line, it must be a *number*, a *citation* or a
+  *mechanism* — otherwise cut it.
+- Prefer the citation form `（§5.5）` over the sentence explaining the rule.
+- Section titles state the **claim** ("④ 为什么它注定是过渡方案"), not the topic ("④ 缺陷").
+- Prose belongs in the **companion note**: sources, caveats, arithmetic and background go there,
+  and the diagram links to it. The note is allowed to be as long as it likes.
+- Whitespace carries the emphasis you were about to spend words on (see Whitespace = Importance).
+
+**Self-check, before rendering**: dump the text elements in y-order and read them as a list.
+If it reads like an essay, or one section holds more than ~20 lines, cut it. Healthy shape for a
+5-section technical diagram: **60–70 text elements averaging ~25 characters** (`sum(len(text))`
+over text elements is the number to watch — print it from the generator).
+
+Evidence that this is cheap to fix and worth it: one real page went from 135 elements / ~4,600
+characters to 109 elements / ~1,980 characters by cutting explanations alone — every number,
+code line and citation survived, and the argument got clearer.
+
+---
+
 ## Depth Assessment (Do This First)
 
 Before designing, determine what level of detail this diagram needs:
@@ -527,7 +556,11 @@ right"; it is not a substitute for the composition judgement in Step 2.
 
 When the target is Obsidian, additionally have the app itself read your file back
 (`getSceneFromFile`) before delivering: a clean geometric audit of a *mis-parsed* file is
-meaningless, and the plugin parse is what proves the file actually renders as designed. Recipe in
+meaningless, and the plugin parse is what proves the file actually renders as designed. **Run the
+auditor on the app-normalized scene too** — and treat any disagreement with your own audit as a
+bug in your model of the app, not noise. That is exactly how the bound-text rule (declared `y` is
+kept verbatim, the declared centre is preserved) and the id-format trap were found: the second
+opinion is the only defence against "my measurements are self-consistently wrong". Recipe in
 `references/obsidian-delivery.md`.
 
 **Defects the audit cannot see** (still worth a look if you can view the image): lopsided
@@ -643,9 +676,13 @@ throwaway 2-element file first and confirm it produces a PNG.
 32. **Centers are anchored**: For centered text, `x = center − width/2` from the *intended* center,
     so a later width edit cannot slide the label sideways
 33. **Sizes are computed, not guessed**: Widths from the metrics formula, containers padded 8px/side
+34. **Text budget held**: Total canvas text is in the ~2,000-character range, one line per node,
+    and the y-ordered dump of texts does not read like prose (see Text Budget)
+35. **Bound text is declared centred**: `containerId` labels sit at the container's centre on both
+    axes — the app keeps the declared `y` verbatim and would otherwise push the label into an edge
 
 ### Delivery
-34. **Obsidian ids**: Every element id is 8-char alphanumeric when the target is a vault
-35. **Plugin parse is clean**: `getSceneFromFile` reports the expected element count, **zero** text
+36. **Obsidian ids**: Every element id is 8-char alphanumeric when the target is a vault
+37. **Plugin parse is clean**: `getSceneFromFile` reports the expected element count, **zero** text
     elements taller than 200px, and **no** text containing a ` ^` marker
-36. **Converter used**: The `.excalidraw.md` was produced by `to_obsidian.py`, not hand-written
+38. **Converter used**: The `.excalidraw.md` was produced by `to_obsidian.py`, not hand-written

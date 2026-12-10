@@ -56,16 +56,28 @@ def load(path, idmap=None):
         if "w" in e:                                    # plugin scene dump
             box = {"id": e["id"], "type": e["type"], "x": e["x"], "y": e["y"],
                    "w": e["w"], "h": e["h"], "pts": e.get("pts"),
-                   "t": e.get("t"), "ta": e.get("ta"), "fz": e.get("fz")}
+                   "t": e.get("t"), "ta": e.get("ta"), "fz": e.get("fz"),
+                   "cid": e.get("cid")}
         else:                                           # raw drawing
             tw, th = (text_size(e.get("text", ""), e.get("fontSize", 16))
                       if e["type"] == "text" else (e.get("width"), e.get("height")))
             box = {"id": e["id"], "type": e["type"], "x": e["x"], "y": e["y"],
                    "w": e.get("width", 0), "h": e.get("height", 0), "pts": e.get("points"),
                    "t": e.get("text"), "ta": e.get("textAlign"), "fz": e.get("fontSize"),
-                   "tw": tw, "th": th,
+                   "tw": tw, "th": th, "cid": e.get("containerId"),
                    "decl": (e.get("width"), e.get("height"))}
         els.append(box)
+
+    # Bound text is centred by its CONTAINER, not by its own declared box — model that
+    # here, otherwise the audit reports phantom collisions with the container's edges.
+    by_id = {e["id"]: e for e in els}
+    for e in els:
+        cid = e.get("cid")
+        if e["type"] == "text" and cid in by_id and "tw" in e:
+            c = by_id[cid]
+            x0 = c["x"] + (c["w"] - e["tw"]) / 2
+            y0 = c["y"] + (c["h"] - e["th"]) / 2
+            e["ink"] = (x0, y0, x0 + e["tw"], y0 + e["th"])
     if idmap:
         m = json.load(open(idmap, encoding="utf-8"))
         inv = {v: k for k, v in m.items()}
@@ -89,6 +101,8 @@ def bbox(e):
         pts = [(e["x"] + p[0], e["y"] + p[1]) for p in e["pts"]]
         return (min(p[0] for p in pts), min(p[1] for p in pts),
                 max(p[0] for p in pts), max(p[1] for p in pts))
+    if e["type"] == "text" and e.get("ink"):
+        return e["ink"]            # container-bound text: centred by the container
     if e["type"] == "text" and e.get("tw") is not None:
         w, h = e["tw"], e["th"]
         align = e.get("ta") or "left"

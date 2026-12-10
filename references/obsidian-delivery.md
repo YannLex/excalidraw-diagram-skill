@@ -129,10 +129,24 @@ text width/height — use it to answer "does this label fit?" with certainty.
   need to close/reopen the drawing tab for the plugin to re-read it.
 - **lzstring decode**: strip all whitespace from the base64 before `decompressFromBase64`
   (a wrapped line otherwise raises `KeyError: '\n'`).
-- **Bound text** (`containerId` + the container's `boundElements`): for bound text, x/y are
-  recomputed by the app from the container + padding; the element's own center is preserved
-  for centered free text. Set `x = center − width/2` from the *intended* center — otherwise a
-  later width edit silently slides the label sideways.
+- **Bound text** (`containerId` + the container's `boundElements`): the app does *not* centre it
+  for you. Measured rule — the declared **`y` is kept verbatim**, the **width is re-derived to the
+  coloured ink width** (`ea.measureText`), and the **declared box's centre is preserved** while
+  that happens. So a label declared 20px below the container's top edge stays 20px below the top
+  edge, and ends up 1.2px from the bottom edge of a 40px-tall header box, where any line starting
+  at the container's edge cuts through it.
+
+  Declare bound text as if it were a centred label already positioned inside the container:
+
+  ```python
+  ink_w, ink_h = text_size(text, fs)          # references/text-metrics.md
+  x = c.x + (c.width  - (ink_w + 8)) / 2      # +8 = declared cushion; the centre is what survives
+  y = c.y + (c.height -  ink_h) / 2
+  ```
+
+  `verify_geometry.py` models bound text as container-centred, so it will now agree with the
+  plugin's read-back — **provided you declare it that way**. If you declare an off-centre label,
+  the auditor reports the collision the app will render (that is how this rule was found).
 - The plugin may rewrite the `## Text Elements` section in its own layout on save. Both your
   layout and its layout parse cleanly as long as ids are alphanumeric — verified by
   round-tripping: write the file, parse it with `getSceneFromFile`, expect no `giant`/`carets`.

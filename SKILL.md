@@ -1,6 +1,6 @@
 ---
 name: excalidraw-diagram
-description: Create Excalidraw diagram JSON files that make visual arguments. Use when the user wants to visualize workflows, architectures, or concepts.
+description: Create Excalidraw diagram JSON files that make visual arguments, as plain .excalidraw or as Obsidian-native .excalidraw.md. Use when the user wants to visualize workflows, architectures, or concepts.
 ---
 
 # Excalidraw Diagram Creator
@@ -14,6 +14,50 @@ Generate `.excalidraw` JSON files that **argue visually**, not just display info
 **All colors and brand-specific styles live in one file:** `references/color-palette.md`. Read it before generating any diagram and use it as the single source of truth for all color choices — shape fills, strokes, text colors, evidence artifact backgrounds, everything.
 
 To make this skill produce diagrams in your own brand style, edit `color-palette.md`. Everything else in this file is universal design methodology and Excalidraw best practices.
+
+---
+
+## Output Target (Decide This First)
+
+Two targets, two sets of constraints. Getting this wrong is the one mistake that produces a
+file that opens but renders as garbage — so decide before drawing.
+
+| Target | Deliverable | Hard constraints |
+|---|---|---|
+| **Plain `.excalidraw`** (default) | A JSON file the user drags into excalidraw.com / the desktop app | None beyond the design rules here |
+| **Obsidian vault** (`.excalidraw.md`) | `<Name>.excalidraw.md` (+ optional note that embeds it) | **Every element id must be 8-char alphanumeric**; the `## Text Elements` section must match the drawing; ids inside the compressed block must be remapped too |
+
+Use the Obsidian target when the user gives you a vault path, mentions Obsidian / a vault /
+`.excalidraw.md`, or the task is "put this diagram in my notes". Then:
+
+1. Read `references/obsidian-delivery.md` before you start — the format has a trap that renders
+   as *the diagram covered in giant overlapping text*, with no error message anywhere.
+2. Design a plain `.excalidraw` as usual (descriptive ids are fine while designing).
+3. Deliver with `references/to_obsidian.py` — it remaps ids, builds the Text Elements section,
+   and round-trip-verifies the compression. Never hand-write the `.excalidraw.md`.
+4. Verify by having the plugin read your file back (see `obsidian-delivery.md`) — the app is the
+   only ground truth for what renders.
+
+---
+
+## Text Metrics (Do the Math, Don't Eyeball)
+
+Every layout decision needs a text width. Measured inside the app (`fontFamily: 3`):
+
+| Class | Examples | em |
+|---|---|---|
+| ASCII + arrows/dashes/mid-dots/stars | `A 9 { } / = → — · … ★` | **0.586** |
+| CJK ideographs + CJK punctuation | `长轮询服务端 「」，。：；、？！` | **1.02** |
+| Circled numbers | `① ② ③` | **1.00** |
+
+`width = widest line × the above`; `height = 1.25 × fontSize × lines`. Validated against the app
+on 83 text elements: median width error 0.0 %, max 2.9 %, height exact. Full table, formula and
+sizing rules in `references/text-metrics.md` — read it before laying out anything dense.
+
+**Never take text measurements from a headless render.** Without Excalidraw's own bundled fonts,
+Chromium falls back to a proportional font and under-reports ASCII width by ~25 % (0.46em instead
+of 0.586em). A diagram can pass a render-based "looks fine" check and still arrive 30 % too wide.
+Measure with the plugin (`ea.measureText`) or with the formula above.
 
 ---
 
@@ -215,7 +259,7 @@ After generating the JSON, you MUST run the render-view-fix loop until the diagr
 
 1. **Create the base file** with the JSON wrapper (`type`, `version`, `appState`, `files`) and the first section of elements.
 2. **Add one section per edit.** Each section gets its own dedicated pass — take your time with it. Think carefully about the layout, spacing, and how this section connects to what's already there.
-3. **Use descriptive string IDs** (e.g., `"trigger_rect"`, `"arrow_fan_left"`) so cross-section references are readable.
+3. **Use descriptive string IDs** (e.g., `"trigger_rect"`, `"arrow_fan_left"`) so cross-section references are readable. (Obsidian delivery remaps these to 8-char alphanumeric ids at the end — see **Output Target**.)
 4. **Namespace seeds by section** (e.g., section 1 uses 100xxx, section 2 uses 200xxx) to avoid collisions.
 5. **Update cross-section bindings** as you go. When a new section's element needs to bind to an element from a previous section (e.g., an arrow connecting sections), edit the earlier element's `boundElements` array at the same time.
 
@@ -420,6 +464,11 @@ Position alone doesn't show relationships. If A relates to B, there must be an a
 
 Settings: `fontSize: 16`, `fontFamily: 3`, `textAlign: "center"`, `verticalAlign: "middle"`
 
+**Size text with the metrics formula, not by eye** (`references/text-metrics.md`): ASCII 0.586em,
+CJK 1.02em, and `height = 1.25 × fontSize × lines`. Declare `width` ≥ the computed width. For
+centered text set `x = center − width/2` from the intended center — that way resizing the label
+later cannot silently drag it off-center and onto a line.
+
 ---
 
 ## JSON Structure
@@ -448,6 +497,10 @@ See `references/element-templates.md` for copy-paste JSON templates for each ele
 
 You cannot judge a diagram from JSON alone. After generating or editing the Excalidraw JSON, you MUST render it to PNG, view the image, and fix what you see — in a loop until it's right. This is a core part of the workflow, not a final check.
 
+**If you have no image input (or the renderer is unavailable), the loop changes shape but does not
+get skipped:** you "see" the diagram by measuring it. See **Verification without eyes** below —
+same audit, same fix loop, done numerically.
+
 ### How to Render
 
 ```bash
@@ -455,6 +508,32 @@ cd .claude/skills/excalidraw-diagram/references && uv run python render_excalidr
 ```
 
 This outputs a PNG next to the `.excalidraw` file. Then use the **Read tool** on the PNG to actually view it.
+
+### Verification without eyes (text-only agent, or no renderer)
+
+Render to PNG for composition, but when you cannot look at the image, audit geometry instead —
+it catches the defects that actually ship: overlaps, overflow, struck-through labels.
+
+```bash
+python references/verify_geometry.py diagram.excalidraw            # during design
+python references/verify_geometry.py norm.json --idmap diagram.idmap.json   # Obsidian: app-normalized
+```
+
+It reports, by element id: text-vs-text overlaps, text escaping the box that contains it, text
+whose declared box is smaller than its text actually is, any line/arrow passing within 6px of a
+text box, text sitting on a marker dot, shape-vs-shape overlaps, and negative coordinates. Exit
+code 1 means problems — fix them and re-run. A clean run is the equivalent of "the render looks
+right"; it is not a substitute for the composition judgement in Step 2.
+
+When the target is Obsidian, additionally have the app itself read your file back
+(`getSceneFromFile`) before delivering: a clean geometric audit of a *mis-parsed* file is
+meaningless, and the plugin parse is what proves the file actually renders as designed. Recipe in
+`references/obsidian-delivery.md`.
+
+**Defects the audit cannot see** (still worth a look if you can view the image): lopsided
+composition, ambiguous anchoring of a label to the thing it describes, sections that are cramped
+next to sections that are airy, visual hierarchy that is technically non-overlapping but reads
+flat.
 
 ### The Loop
 
@@ -508,6 +587,11 @@ uv sync
 uv run playwright install chromium
 ```
 
+The template pins `@excalidraw/excalidraw@0.18.0` on purpose: the unpinned `?bundle` currently
+fails at import because a transitive dependency 404s on esm.sh, which makes the renderer exit with
+a module error that is easy to mistake for a diagram problem. If you bump the version, render a
+throwaway 2-element file first and confirm it produces a PNG.
+
 ---
 
 ## Quality Checklist
@@ -542,7 +626,7 @@ uv run playwright install chromium
 19. **Opacity**: `opacity: 100` for all elements (no transparency)
 20. **Container ratio**: <30% of text elements should be inside containers
 
-### Visual Validation (Render Required)
+### Visual Validation
 21. **Rendered to PNG**: Diagram has been rendered and visually inspected
 22. **No text overflow**: All text fits within its container
 23. **No overlapping elements**: Shapes and text don't overlap unintentionally
@@ -550,3 +634,18 @@ uv run playwright install chromium
 25. **Arrows land correctly**: Arrows connect to intended elements without crossing others
 26. **Readable at export size**: Text is legible in the rendered PNG
 27. **Balanced composition**: No large empty voids or overcrowded regions
+
+### Geometry (Check With `verify_geometry.py`)
+28. **No text-text overlap**: Every text pair clears by ≥1px of ink, not of declared box
+29. **Text inside its container**: Nothing escapes the rectangle it visually belongs to
+30. **Labels fit their gap**: A label centered between two lines/columns is narrower than the gap
+31. **No line through text**: Lines and arrows keep ≥6px clearance from every text box
+32. **Centers are anchored**: For centered text, `x = center − width/2` from the *intended* center,
+    so a later width edit cannot slide the label sideways
+33. **Sizes are computed, not guessed**: Widths from the metrics formula, containers padded 8px/side
+
+### Delivery
+34. **Obsidian ids**: Every element id is 8-char alphanumeric when the target is a vault
+35. **Plugin parse is clean**: `getSceneFromFile` reports the expected element count, **zero** text
+    elements taller than 200px, and **no** text containing a ` ^` marker
+36. **Converter used**: The `.excalidraw.md` was produced by `to_obsidian.py`, not hand-written

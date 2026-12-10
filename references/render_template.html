@@ -13,7 +13,10 @@
   <div id="root"></div>
 
   <script type="module">
-    import { exportToSvg } from "https://esm.sh/@excalidraw/excalidraw?bundle";
+    // PINNED: the unpinned "@excalidraw/excalidraw?bundle" (latest) currently fails at import
+    // because a transitive dep (@braintree/sanitize-url@6.0.2) 404s on esm.sh. 0.18.0 works.
+    // If you bump this, verify the render still produces an SVG before trusting it.
+    import { exportToSvg } from "https://esm.sh/@excalidraw/excalidraw@0.18.0?bundle";
 
     window.renderDiagram = async function(jsonData) {
       try {

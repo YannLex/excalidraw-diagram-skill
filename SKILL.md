@@ -7,6 +7,52 @@ description: Create Excalidraw diagram JSON files that make visual arguments, as
 
 Generate `.excalidraw` JSON files that **argue visually**, not just display information.
 
+## Primary Purpose: Build a Teachable Knowledge Graph
+
+The default purpose of an Excalidraw diagram is **not illustration, decoration, or slide-making**.
+It is to build a **spatial knowledge graph for teaching**: concepts are nodes, meaningful relations
+are edges, evidence anchors claims, and the learner can reconstruct the subject by traversing the
+graph.
+
+A successful diagram answers four questions without requiring the companion note:
+
+1. **What is the central invariant?** — the one mechanism or claim everything else explains.
+2. **How are the concepts related?** — edges must carry semantics such as `causes`, `requires`,
+   `fails as`, `mitigated by`, `historical under`, or `choose when`; proximity alone is not a relation.
+3. **What evidence makes each claim trustworthy?** — specifications, measured numbers, real
+   payloads, version/time labels, and explicit assumptions attach to the claim they support.
+4. **What should the learner be able to decide or predict afterward?** — every graph ends in a
+   transfer task: a choice rule, failure prediction, comparison, or design consequence.
+
+### Knowledge-Graph Construction Rules
+
+- Begin with a **concept inventory**, then classify each item as `mechanism`, `state`, `constraint`,
+  `failure`, `mitigation`, `evidence`, `historical context`, or `decision`.
+- Draw the **central invariant first**. Everything else must connect to it through a named relation;
+  isolated facts and decorative examples are removed or moved to the companion note.
+- Use **typed edges**. An unlabeled arrow merely says “look next”; it does not teach a relation.
+- Separate **timeless mechanism**, **historical constraint**, and **current practice** visually.
+  A dated source never silently becomes a timeless fact. Label the applicable protocol version,
+  era, implementation, and assumptions directly on the node.
+- Do not draw a single “technology maturity” axis unless every item is comparable on that one
+  dimension. Prefer a decision graph or independent axes when technologies differ by layer,
+  directionality, reliability, or use case.
+- Every number has a **scope box**: assumptions + unit + source. If the assumptions do not fit,
+  move the number to the note or make it qualitative.
+- Every example must teach a reusable concept. Product-name lists are not knowledge graphs.
+- The companion note stores citations and nuance; the graph stores the **retrieval structure**.
+  The note and graph must use the same concept names so Obsidian search and future wikilinks remain
+  stable.
+
+### Teaching Checks
+
+- **Traversal Test**: Can a learner start at the central node and explain every branch by reading
+  node → edge label → node?
+- **Prediction Test**: After reading, can the learner predict a failure mode from a changed
+  assumption (for example HTTP/1.1 → HTTP/2, normal timeout → proxy timeout)?
+- **Contrast Test**: Are historical claims and current claims impossible to confuse visually?
+- **Retrieval Test**: Could the learner redraw the core graph from memory using 5–9 named concepts?
+
 **Setup:** If the user asks you to set up this skill (renderer, dependencies, etc.), see `README.md` for instructions.
 
 ## Customization
@@ -70,6 +116,10 @@ A diagram isn't formatted text. It's a visual argument that shows relationships,
 **The Isomorphism Test**: If you removed all text, would the structure alone communicate the concept? If not, redesign.
 
 **The Education Test**: Could someone learn something concrete from this diagram, or does it just label boxes? A good diagram teaches—it shows actual formats, real event names, concrete examples.
+
+**The Knowledge-Graph Test**: Can every important fact be read as a typed triple —
+`concept ──relation──▶ concept/evidence` — and can the learner traverse those triples to explain,
+compare, and make a decision? If not, the page is still an infographic, not a teaching graph.
 
 ---
 
@@ -243,7 +293,9 @@ Before anything else, determine if this needs to be:
 **If comprehensive**: Do research first. Look up actual specs, formats, event names, APIs.
 
 ### Step 1: Understand Deeply
-Read the content. For each concept, ask:
+Read the content. Build a concept inventory and type every item as mechanism, state, constraint,
+failure, mitigation, evidence, historical context, or decision. Identify the central invariant and
+write the intended typed triples before placing shapes. For each concept, ask:
 - What does this concept **DO**? (not what IS it)
 - What relationships exist between concepts?
 - What's the core transformation or flow?
@@ -269,6 +321,8 @@ For multi-concept diagrams: **each major concept must use a different visual pat
 
 ### Step 4: Sketch the Flow
 Before JSON, mentally trace how the eye moves through the diagram. There should be a clear visual story.
+Also trace the graph semantically: central node → named edge → child node. Any isolated node,
+untyped arrow, or product list must be connected with a teaching relation or removed.
 
 ### Step 5: Generate JSON
 Only now create the Excalidraw elements. **See below for how to handle large diagrams.**

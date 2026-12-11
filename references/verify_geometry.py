@@ -140,6 +140,7 @@ def audit(els, verbose=False):
     rects = [e for e in els if e["type"] == "rectangle"]
     ovals = [e for e in els if e["type"] == "ellipse"]
     paths = [e for e in els if e["type"] in ("line", "arrow")]
+    path_geometry = [(p, bbox(p), sampled(p)) for p in paths]
     out = []
 
     for t in texts:                                     # declared size vs real size
@@ -170,8 +171,12 @@ def audit(els, verbose=False):
 
     for t in texts:                                     # line/arrow struck through text
         tb = bbox(t)
-        for p in paths:
-            d = gap(sampled(p), tb)
+        for p, pb, points in path_geometry:
+            # A disjoint bounding box is a conservative early exit. Cache samples
+            # once per path so large multi-frame maps do not resample per label.
+            if max(pb[0] - tb[2], tb[0] - pb[2], pb[1] - tb[3], tb[1] - pb[3]) >= CLEARANCE:
+                continue
+            d = gap(points, tb)
             if d < CLEARANCE:
                 out.append(f"PATH   {p['name']} crosses {t['name']}  gap {d:.1f}px  {t['t'][:26]!r}")
 

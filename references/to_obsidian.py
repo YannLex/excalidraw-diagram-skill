@@ -11,7 +11,7 @@ Does three things that are easy to get wrong by hand:
 Usage:
     uv run --with lzstring python to_obsidian.py in.excalidraw out.excalidraw.md [--seed N] [--keep-ids]
 
-Writes a sidecar `out.excalidraw.md.idmap.json` (new id -> original descriptive id) so elements
+Writes a sidecar `<source>.idmap.json` (original descriptive id -> new id) so elements
 stay referable by name. After converting, verify against the app itself —
 see references/obsidian-delivery.md.
 """
@@ -64,6 +64,12 @@ def remap_ids(doc, seed, keep_ids=False):
         e["id"] = mapping[e["id"]]
         if e.get("containerId"):
             e["containerId"] = mapping.get(e["containerId"], e["containerId"])
+        if e.get("frameId"):
+            e["frameId"] = mapping.get(e["frameId"], e["frameId"])
+        for key in ("startBinding", "endBinding"):
+            binding = e.get(key)
+            if binding and binding.get("elementId"):
+                binding["elementId"] = mapping.get(binding["elementId"], binding["elementId"])
         for b in e.get("boundElements") or []:
             b["id"] = mapping.get(b["id"], b["id"])
     return mapping

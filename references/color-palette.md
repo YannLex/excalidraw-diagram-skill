@@ -60,7 +60,22 @@ Used for code snippets, data examples, and other concrete evidence inside techni
 
 ---
 
-## Background
+## Frame accents
+
+Use color to distinguish room purpose, with the same palette as the content. Keep the native `frame` and its children's `frameId`. Some renderers ignore frame fills or override frame border/name colors: a slim colored rectangle inside the frame's top edge is a reliable editable accent. Place it before other children, leave a clear gap before the heading, and keep opacity 100. Do not tint text or use color as the only label.
+
+| Room purpose | Accent fill | Heading / stroke |
+|---|---|---|
+| Reading route / lifecycle | `#93c5fd` | `#1e40af` |
+| Knowledge / metric detail | `#ddd6fe` | `#6d28d9` |
+| Public failure mechanism / illustrative case | `#fed7aa` | `#c2410c` |
+| Proposed scenario requiring validation | `#fef3c7` | `#b45309` |
+| Risk / boundary / release constraints | `#fee2e2` | `#b91c1c` |
+| Feedback / regression lifecycle | `#a7f3d0` | `#047857` |
+
+Feedback coloring describes the room's role; it does not certify that a fix passed. Keep actual verification status explicit.
+
+## Canvas background
 
 | Property | Value |
 |----------|-------|

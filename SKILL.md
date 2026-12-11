@@ -1,6 +1,6 @@
 ---
 name: excalidraw-diagram
-description: Choose and create an editable Excalidraw diagram from the user's intent, as .excalidraw or Obsidian-native .excalidraw.md. Covers workflows, service interactions, data flows, architecture, concepts, wireframes, schedules, and analysis.
+description: Choose, create, or extend editable Excalidraw diagrams as .excalidraw or Obsidian-native .excalidraw.md. Use for focused flows, interactions, architecture, wireframes, and multi-frame knowledge maps that preserve source detail.
 ---
 
 # Excalidraw Diagram Creator
@@ -14,6 +14,10 @@ Before layout, identify the question the drawing must answer. When the type is u
 Use sequence diagrams for interaction order, data-flow diagrams for data movement, architecture for structure/boundaries, flowcharts or swimlanes for procedures, wireframes for interfaces, and the appropriate map/matrix/timeline for other goals. Briefly explain the choice, then draw; do not stop at text when a drawing was requested.
 
 The selected diagram's notation takes precedence over generic visual-variety and knowledge-graph rules below. Uniform grids, repeated controls, lifelines, and spatial layout are valid when the chosen diagram needs them. Do not force every drawing into a teaching graph or introduce a new visual style unless the task calls for it.
+
+## Detailed maps and extensions to existing drawings
+
+When the user requests a broad knowledge map, several linked diagram types, a clear reading route with expandable Frames, or preservation of an existing diagram's details, read `references/multi-frame-maps.md`. Use an overview → domain index → detail/case hierarchy when needed. Preserve source knowledge, metric definitions, slices, and caveats; move detail into linked Frames instead of deleting it to meet a text budget. Simple diagrams still use their own notation.
 
 ## Teaching mode: Build a Teachable Knowledge Graph
 
@@ -130,26 +134,20 @@ compare, and make a decision? If not, the page is still an infographic, not a te
 
 ## Text Budget (Words Are the Failure Mode)
 
-Every word on the canvas competes with the structure. A comprehensive technical diagram should
-carry **~2,000 characters of text and rarely more than 3,000** — remarks shorter than that are
-where the diagram is still doing its job. A page of prose is not a diagram.
+For a focused diagram or overview, **~2,000 characters and rarely more than 3,000** is a useful readability guide. It is not a canvas-wide limit for a detailed reference map. When completeness is requested, preserve required content across separately zoomable Frames; do not shorten away definitions, formulas, slices, examples, or caveats.
 
 **What earns its place** (Education Test): numbers, real endpoints, header names, config values,
 field names, error codes, citations, and the names of things. **What does not**: explanations,
 adjectives, background, "why it matters", and any line that restates the label next to it.
 
-- One line per node. If a node needs a second line, it must be a *number*, a *citation* or a
-  *mechanism* — otherwise cut it.
+- Keep overview nodes short. Detail Frames may use multiline definitions, formulas, slices, examples, and evidence when these are required.
 - Prefer the citation form `（§5.5）` over the sentence explaining the rule.
 - Section titles state the **claim** ("④ 为什么它注定是过渡方案"), not the topic ("④ 缺陷").
-- Prose belongs in the **companion note**: sources, caveats, arithmetic and background go there,
-  and the diagram links to it. The note is allowed to be as long as it likes.
+- Use detail Frames for requested on-canvas content. Create a companion note only when requested or useful within the agreed deliverable; do not silently move required details out of the drawing.
 - Whitespace carries the emphasis you were about to spend words on (see Whitespace = Importance).
 
 **Self-check, before rendering**: dump the text elements in y-order and read them as a list.
-If it reads like an essay, or one section holds more than ~20 lines, cut it. Healthy shape for a
-5-section technical diagram: **60–70 text elements averaging ~25 characters** (`sum(len(text))`
-over text elements is the number to watch — print it from the generator).
+If an overview reads like an essay, split it into linked detail Frames while retaining required content. For example, a focused five-section diagram might use **60–70 text elements averaging ~25 characters**. Count text to assess density, not to decide which required facts to remove.
 
 Evidence that this is cheap to fix and worth it: one real page went from 135 elements / ~4,600
 characters to 109 elements / ~1,980 characters by cutting explanations alone — every number,
@@ -336,7 +334,7 @@ After generating the JSON, you MUST run the render-view-fix loop until the diagr
 
 ## Large / Comprehensive Diagram Strategy
 
-**For comprehensive or technical diagrams, you MUST build the JSON one section at a time.** Do NOT attempt to generate the entire file in a single pass. This is a hard constraint — Claude Code has a ~32,000 token output limit per response, and a comprehensive diagram easily exceeds that in one shot. Even if it didn't, generating everything at once leads to worse quality. Section-by-section is better in every way.
+Build comprehensive diagrams section by section, auditing each room before assembling the whole. Keep source content and layout data separate enough to check preservation and change coordinates without rewriting knowledge.
 
 ### The Section-by-Section Workflow
 
@@ -376,7 +374,7 @@ Each section should be independently understandable: its elements, internal arro
 
 - **Don't generate the entire diagram in one response.** You will hit the output token limit and produce truncated, broken JSON. Even if the diagram is small enough to fit, splitting into sections produces better results.
 - **Don't use a coding agent** to generate the JSON. The agent won't have sufficient context about the skill's rules, and the coordination overhead negates any benefit.
-- **Don't write a Python generator script.** The templating and coordinate math seem helpful but introduce a layer of indirection that makes debugging harder. Hand-crafted JSON with descriptive IDs is more maintainable.
+- For large scenes, a small local generator or JSON transformation is appropriate when it preserves source IDs/text, measures labels, and checks references. Inspect the resulting scene and rendered Frames; a generator is not a substitute for visual review.
 
 ---
 
@@ -732,8 +730,7 @@ throwaway 2-element file first and confirm it produces a PNG.
 32. **Centers are anchored**: For centered text, `x = center − width/2` from the *intended* center,
     so a later width edit cannot slide the label sideways
 33. **Sizes are computed, not guessed**: Widths from the metrics formula, containers padded 8px/side
-34. **Text budget held**: Total canvas text is in the ~2,000-character range, one line per node,
-    and the y-ordered dump of texts does not read like prose (see Text Budget)
+34. **Readable at each zoom**: The overview stays concise; required detail is retained in linked Frames and checked against the source (see `references/multi-frame-maps.md`).
 35. **Bound text is declared centred**: `containerId` labels sit at the container's centre on both
     axes — the app keeps the declared `y` verbatim and would otherwise push the label into an edge
 

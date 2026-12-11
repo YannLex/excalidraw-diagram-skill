@@ -6,7 +6,7 @@ get it wrong and the diagram opens covered in giant text blocks.
 
 ## Output shape
 
-Write two files next to each other (vault convention: a drawing plus a note that embeds it):
+Deliver the drawing. Add a companion note only when the user requests one or it is part of the agreed deliverable:
 
 ```
 <folder>/<date> <Title>.excalidraw.md   ← the drawing (Excalidraw owns this file)
@@ -123,6 +123,9 @@ Tip: `ea.measureText(str, {fontFamily: 3})` with `ea.style.fontSize = N` gives t
 text width/height — use it to answer "does this label fit?" with certainty.
 
 ## Other gotchas
+
+- **Parsed-scene text edits**: keep `text`, `originalText`, and `rawText` consistent. The plugin's searchable Markdown text can otherwise retain old content even when the live canvas looks correct. For editing existing elements, use the Automate copy-for-editing / `addElementsToView` path where appropriate, then save and verify the persisted scene again. A queued save may leave the view dirty briefly; live canvas equality alone is insufficient.
+- **Large CLI payloads**: use a local process with an argument array, and ASCII-escape non-ASCII JSON characters for bulk `obsidian eval` transfers if the bridge splits UTF-8 chunks. Compare every saved text against the intended scene, not just element counts; one replacement character can corrupt a caption while the rest of the scene parses correctly.
 
 - **External writes**: Obsidian ignores files and folders whose name starts with `.` — never
   write temp verification files as `.tmp.json`. Existing files are picked up; the user may

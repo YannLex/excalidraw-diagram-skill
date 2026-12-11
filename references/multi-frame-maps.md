@@ -20,6 +20,8 @@ These are navigation levels, not native frame nesting. Excalidraw frames stay to
 
 Position siblings in separate rooms with room for later additions. Use outside gutters for links to distant children. Avoid crossing the main reading route or routing through another room. Distinguish navigation leaders from data/control arrows; label feedback with the artifact it carries. If a crossing is unavoidable, separate lanes or use an explicit bridge rather than implying a junction.
 
+End a room leader at the nearest appropriate boundary or an explicit internal anchor, not the far edge after traversing the destination room. A return arrow should visibly reach the node or room it feeds; a self-folded path ending in empty space is not a clear feedback loop even if it clears all text.
+
 Keep overview nodes short while preserving full detail in the zoomed rooms. There is no fixed global text limit or mandatory room count. Grow/split a room before shrinking its type until unreadable. Measure text with `text-metrics.md` or the native plugin, including CJK text; headless fallback fonts are not a source of layout measurements.
 
 ## Frame color and status

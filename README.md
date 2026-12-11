@@ -53,7 +53,7 @@ The skill handles the rest — concept mapping, layout, JSON generation, renderi
 
 ## Companion: Diagram Narration
 
-[`companion-skills/diagram-transcript`](companion-skills/diagram-transcript/SKILL.md) turns an existing diagram into a spoken walkthrough with optional Frame/camera cues. Install that directory as a separate `diagram-transcript` skill alongside `excalidraw-diagram`; it keeps narration separate from drawing creation. It supports existing transcript files, source-grounded explanations, and explicit distinctions between public examples, proposed scenarios, and verified incidents.
+[`companion-skills/diagram-transcript`](companion-skills/diagram-transcript/SKILL.md) turns an existing diagram into a spoken explanation. It supports audio-only scripts for people who cannot see the diagram, and screen-guided scripts with optional Frame/camera cues. Install that directory as a separate `diagram-transcript` skill alongside `excalidraw-diagram`; it keeps narration separate from drawing creation. It supports existing transcript files, source-grounded explanations, and explicit distinctions between public examples, proposed scenarios, and verified incidents.
 
 For example: “Write a Chinese narration script for this knowledge map, with Frame zoom cues, and save it to my existing transcript note.”
 

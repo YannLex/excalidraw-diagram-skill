@@ -1,11 +1,18 @@
 ---
 name: diagram-transcript
-description: Write spoken narration, explainer transcripts, 讲解稿 or 口播稿 from an existing diagram, canvas, or visual knowledge map, with optional Frame and camera cues. Use for explaining a visual; recorded-audio transcription is a separate task.
+description: Write spoken narration, explainer transcripts, 讲解稿 or 口播稿 from an existing diagram or knowledge map, including audio-only explanations for listeners who cannot see it and optional screen-guided scripts. Recorded-audio transcription is a separate task.
 ---
 
 # Diagram to spoken transcript
 
-Produce a script someone can actually read aloud while showing the supplied drawing. Ground it in the current visual and its sources, with concrete navigation cues. A list of labels or an outline with “explain here” placeholders is not a finished transcript.
+Produce a script someone can actually read aloud, grounded in the supplied drawing and its sources. Match the listening situation: a diagram can be the source without being available to the audience. A list of labels or an outline with “explain here” placeholders is not a finished transcript.
+
+## Choose the listening mode first
+
+- **Audio-only:** use when the audience is listening while commuting, walking, or otherwise unable to view the diagram. Make every spoken explanation self-contained. Omit camera cues and Frame indexes from the deliverable unless a separate production version is requested.
+- **Screen-guided:** use when the audience is expected to follow the visual. Optional camera cues belong outside the spoken track, and the narration still needs clear subjects and meaningful transitions.
+
+If the mode is unspecified, infer it from the user's context; otherwise make the spoken track understandable without mandatory visual references and add production cues only when useful. Do not equate “based on a diagram” with “requires the listener to watch a diagram”.
 
 ## Establish the source and destination
 
@@ -25,7 +32,19 @@ For a multi-frame map, usually follow:
 
 For other visuals, preserve their grammar: interaction order for sequences, dependency/boundary explanations for architecture, spatial walkthroughs for wireframes, and comparisons across common criteria for matrices. Do not impose a lifecycle on a static diagram.
 
-Plan short chapters around questions the listener can follow. Each detour should explain why the viewer is zooming in, what relationship to notice, and how it changes the decision at the parent level. An optional recording index can map chapters to actual Frame names.
+Plan short chapters around questions the listener can follow. A detour should explain the relationship and return to the main question. In screen-guided mode it may include a zoom cue; in audio-only mode it needs a spoken transition instead. An optional production index is for screen-guided scripts.
+
+## Audio-only composition
+
+Translate spatial relations into explicit meaning: “this evidence is required before release”, “a failure returns us to diagnosis”, or “reviewed production cases update the test set”. Do not merely remove “[camera]” blocks while leaving “this box”, “above”, “the arrow”, “as shown”, or Frame IDs in the speech.
+
+Give the listener a small set of organizing questions, then handle one at a time. Introduce each shift in topic aloud and briefly reconnect it to what was just explained; headings alone do not establish the transition. Use a running, clearly hypothetical example to make abstract distinctions concrete.
+
+Prefer a familiar Chinese/local-language name after introducing an acronym once. Translate formulas and symbols into spoken operations: explain what is counted and what it is divided by, rather than reading slashes, subscripts, or metric lists. Preserve the distinction being measured. Any invented numbers used for explanation must be explicitly hypothetical, not reported as observations.
+
+Break up dense taxonomies and long enumerations. Small recaps at conceptual boundaries can restore orientation; avoid repeating the same slogan after every paragraph. Use short, concrete sentences and name the subject instead of referring to an unseen object. Preserve technical scope and evidence status while changing the presentation.
+
+Perform a listening pass with all visual aids and chapter headings mentally removed: can the listener identify the current question, follow each causal relation, understand the metric, and recognize the transition? Revise any passage that depends on a visible label. Do not invent audible timestamps, pauses measured in seconds, or recording results.
 
 ## Write speech, not diagram labels
 
@@ -43,7 +62,7 @@ Do not invent timing, scale, customer impact, business results, confidence inter
 
 ## Keep camera instructions separate
 
-When the user wants recording guidance, use a consistent non-spoken block, for example:
+For screen-guided mode, when the user wants recording guidance, use a consistent non-spoken block, for example:
 
 > [画面｜放大 Frame 04.Tool.Execution；指向“重复副作用”；讲完回到主阅读路线。]
 
@@ -57,7 +76,7 @@ Without recorded audio, chapter numbers are fine but exact timestamps are invent
 
 Before delivery:
 
-- Match every Frame cue against the actual scene. Check important branches and loop directions against the source.
+- In screen-guided mode, match every Frame cue against the actual scene. In audio-only mode, check that relationships and branches are understandable without cues, coordinates, or Frame IDs. In both modes, check the underlying relationships against the source.
 - Read the spoken text for coherent transitions, unexplained terms, repetition, label-dumping, and missing subjects.
 - Check the source's core distinctions, metric denominators, examples, and evidence status. Keep bibliographic URLs in a non-spoken source section when useful.
 - Ensure there are no unwritten sections such as “TODO”, “expand here”, or “read all metrics”.

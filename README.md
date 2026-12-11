@@ -2,11 +2,14 @@
 
 A coding agent skill that generates beautiful and practical Excalidraw diagrams from natural language descriptions. Not just boxes-and-arrows - diagrams that **argue visually**.
 
+This fork builds on [coleam00/excalidraw-diagram-skill](https://github.com/coleam00/excalidraw-diagram-skill), with intent-based diagram selection, detailed multi-frame maps, lossless content checks, and a companion narration skill.
+
 Compatible with any coding agent that supports skills. For agents that read from `.claude/skills/` (like [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and [OpenCode](https://github.com/nicepkg/OpenCode)), just drop it in and go.
 
 ## What Makes This Different
 
-- **Diagrams that argue, not display.** Every shape/group of shapes mirrors the concept it represents — fan-outs for one-to-many, timelines for sequences, convergence for aggregation. No uniform card grids.
+- **Choose the diagram from the question.** Flows, interactions, architecture, wireframes, and knowledge maps keep their own visual grammar. Fan-outs, timelines, and other patterns explain relationships where useful.
+- **Detailed multi-frame maps.** A clear reading route connects to domain indexes, metric rooms, and production cases with semantic colors. Required source details stay on the canvas and can be checked with `audit_scene.py`.
 - **Evidence artifacts.** As an example, technical diagrams include real code snippets and actual JSON payloads.
 - **Built-in visual validation.** A Playwright-based render pipeline lets the agent see its own output, catch layout issues (overlapping text, misaligned arrows, unbalanced spacing), and fix them in a loop before delivering.
 - **Numeric validation for agents without eyes.** `verify_geometry.py` audits text overlap, container overflow, struck-through labels, and declared-vs-actual text size from measured font metrics — the same fixes, found without a screenshot.
@@ -18,9 +21,11 @@ Compatible with any coding agent that supports skills. For agents that read from
 Clone or download this repo, then copy it into your project's `.claude/skills/` directory:
 
 ```bash
-git clone https://github.com/coleam00/excalidraw-diagram-skill.git
+git clone https://github.com/YannLex/excalidraw-diagram-skill.git
 cp -r excalidraw-diagram-skill .claude/skills/excalidraw-diagram
 ```
+
+For Pi, install the drawing skill under `~/.agents/skills/excalidraw-diagram`. To also enable narration, install `companion-skills/diagram-transcript` as the sibling `~/.agents/skills/diagram-transcript`. The companion is a separate skill and is not loaded merely by installing the drawing skill.
 
 ## Setup
 
@@ -45,6 +50,12 @@ Ask your coding agent to create a diagram:
 > "Create an Excalidraw diagram showing how the AG-UI protocol streams events from an AI agent to a frontend UI"
 
 The skill handles the rest — concept mapping, layout, JSON generation, rendering, and visual validation.
+
+## Companion: Diagram Narration
+
+[`companion-skills/diagram-transcript`](companion-skills/diagram-transcript/SKILL.md) turns an existing diagram into a spoken walkthrough with optional Frame/camera cues. Install that directory as a separate `diagram-transcript` skill alongside `excalidraw-diagram`; it keeps narration separate from drawing creation. It supports existing transcript files, source-grounded explanations, and explicit distinctions between public examples, proposed scenarios, and verified incidents.
+
+For example: “Write a Chinese narration script for this knowledge map, with Frame zoom cues, and save it to my existing transcript note.”
 
 ## Customize Colors
 

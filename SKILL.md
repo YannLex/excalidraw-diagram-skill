@@ -1,18 +1,23 @@
 ---
 name: excalidraw-diagram
-description: Create Excalidraw diagram JSON files that make visual arguments, as plain .excalidraw or as Obsidian-native .excalidraw.md. Use when the user wants to visualize workflows, architectures, or concepts.
+description: Choose and create an editable Excalidraw diagram from the user's intent, as .excalidraw or Obsidian-native .excalidraw.md. Covers workflows, service interactions, data flows, architecture, concepts, wireframes, schedules, and analysis.
 ---
 
 # Excalidraw Diagram Creator
 
 Generate `.excalidraw` JSON files that **argue visually**, not just display information.
 
-## Primary Purpose: Build a Teachable Knowledge Graph
+## Choose the diagram from the user's intent
 
-The default purpose of an Excalidraw diagram is **not illustration, decoration, or slide-making**.
-It is to build a **spatial knowledge graph for teaching**: concepts are nodes, meaningful relations
-are edges, evidence anchors claims, and the learner can reconstruct the subject by traversing the
-graph.
+Before layout, identify the question the drawing must answer. When the type is unspecified, several views are plausible, or a requested layout conflicts with the teaching rules below, read `references/diagram-choice.md` and choose the smallest useful diagram. Respect an explicit requested type, example, and current canvas style.
+
+Use sequence diagrams for interaction order, data-flow diagrams for data movement, architecture for structure/boundaries, flowcharts or swimlanes for procedures, wireframes for interfaces, and the appropriate map/matrix/timeline for other goals. Briefly explain the choice, then draw; do not stop at text when a drawing was requested.
+
+The selected diagram's notation takes precedence over generic visual-variety and knowledge-graph rules below. Uniform grids, repeated controls, lifelines, and spatial layout are valid when the chosen diagram needs them. Do not force every drawing into a teaching graph or introduce a new visual style unless the task calls for it.
+
+## Teaching mode: Build a Teachable Knowledge Graph
+
+Use this section when the goal is teaching, explaining a mechanism, or building a concept/knowledge map. For other diagram types, keep their own grammar and skip teaching-only checks. In teaching mode, build a **spatial knowledge graph**: concepts are nodes, meaningful relations are edges, evidence anchors claims, and the learner can reconstruct the subject by traversing the graph.
 
 A successful diagram answers four questions without requiring the companion note:
 
@@ -115,9 +120,9 @@ A diagram isn't formatted text. It's a visual argument that shows relationships,
 
 **The Isomorphism Test**: If you removed all text, would the structure alone communicate the concept? If not, redesign.
 
-**The Education Test**: Could someone learn something concrete from this diagram, or does it just label boxes? A good diagram teaches—it shows actual formats, real event names, concrete examples.
+**For teaching mode — The Education Test**: Could someone learn something concrete from this diagram, or does it just label boxes? A good diagram teaches—it shows actual formats, real event names, concrete examples.
 
-**The Knowledge-Graph Test**: Can every important fact be read as a typed triple —
+**For teaching mode — The Knowledge-Graph Test**: Can every important fact be read as a typed triple —
 `concept ──relation──▶ concept/evidence` — and can the learner traverse those triples to explain,
 compare, and make a decision? If not, the page is still an infographic, not a teaching graph.
 
@@ -169,7 +174,7 @@ Use concrete examples when:
 - The audience needs to understand what things actually look like
 - You're showing how multiple technologies integrate
 
-**For technical diagrams, you MUST include evidence artifacts** (see below).
+For comprehensive technical teaching diagrams, include evidence artifacts (see below). For a focused sequence, architecture, state, or other view, verify the underlying facts without forcing code samples or unrelated evidence panels into the drawing.
 
 ---
 
@@ -285,17 +290,15 @@ Evidence artifacts, code snippets, and concrete examples within each section. Th
 
 ## Design Process (Do This BEFORE Generating JSON)
 
-### Step 0: Assess Depth Required
-Before anything else, determine if this needs to be:
+### Step 0: Choose the diagram and assess depth
+Choose the diagram using the intent rules above first. Then determine if this needs to be:
 - **Simple/Conceptual**: Abstract shapes, labels, relationships (mental models, philosophies)
 - **Comprehensive/Technical**: Concrete examples, code snippets, real data (systems, architectures, tutorials)
 
 **If comprehensive**: Do research first. Look up actual specs, formats, event names, APIs.
 
 ### Step 1: Understand Deeply
-Read the content. Build a concept inventory and type every item as mechanism, state, constraint,
-failure, mitigation, evidence, historical context, or decision. Identify the central invariant and
-write the intended typed triples before placing shapes. For each concept, ask:
+Read the content and identify the entities, actors, states, tasks, or regions required by the selected diagram. In teaching mode, classify concepts as mechanism, state, constraint, failure, mitigation, evidence, historical context, or decision, identify the central invariant, and write typed triples. For each concept, ask:
 - What does this concept **DO**? (not what IS it)
 - What relationships exist between concepts?
 - What's the core transformation or flow?
@@ -317,12 +320,11 @@ For each concept, find the visual pattern that mirrors its behavior:
 | Separates into phases | **Gap/Break** (visual separation between sections) |
 
 ### Step 3: Ensure Variety
-For multi-concept diagrams: **each major concept must use a different visual pattern**. No uniform cards or grids.
+Use variety when it clarifies the meaning. Keep repeated symbols, lanes, cards, or grids consistent when required by the selected diagram type; do not vary them decoratively.
 
 ### Step 4: Sketch the Flow
 Before JSON, mentally trace how the eye moves through the diagram. There should be a clear visual story.
-Also trace the graph semantically: central node → named edge → child node. Any isolated node,
-untyped arrow, or product list must be connected with a teaching relation or removed.
+In teaching mode, also trace the graph semantically: central node → named edge → child node. Elsewhere, validate the selected diagram's own grammar: time order, states/transitions, data flows, spatial structure, or shared comparison criteria.
 
 ### Step 5: Generate JSON
 Only now create the Excalidraw elements. **See below for how to handle large diagrams.**
@@ -529,7 +531,7 @@ The most important element has the most empty space around it (200px+).
 Guide the eye: typically left→right or top→bottom for sequences, radial for hub-and-spoke.
 
 ### Connections Required
-Position alone doesn't show relationships. If A relates to B, there must be an arrow.
+Use arrows or lines for actual flows, transitions, and semantic links. Containment, lanes, axes, alignment, and spatial proximity can carry meaning in wireframes, Gantt charts, matrices, and maps; do not add arrows where they would imply a nonexistent flow.
 
 ---
 
@@ -683,7 +685,7 @@ throwaway 2-element file first and confirm it produces a PNG.
 
 ## Quality Checklist
 
-### Depth & Evidence (Check First for Technical Diagrams)
+### Depth & Evidence (For Comprehensive Technical Teaching Diagrams)
 1. **Research done**: Did you look up actual specs, formats, event names?
 2. **Evidence artifacts**: Are there code snippets, JSON examples, or real data?
 3. **Multi-zoom**: Does it have summary flow + section boundaries + detail?
@@ -693,8 +695,8 @@ throwaway 2-element file first and confirm it produces a PNG.
 ### Conceptual
 6. **Isomorphism**: Does each visual structure mirror its concept's behavior?
 7. **Argument**: Does the diagram SHOW something text alone couldn't?
-8. **Variety**: Does each major concept use a different visual pattern?
-9. **No uniform containers**: Avoided card grids and equal boxes?
+8. **Notation**: Does the structure follow the selected diagram's grammar?
+9. **Consistency**: Are repeated symbols/containers consistent where the chosen type needs them?
 
 ### Container Discipline
 10. **Minimal containers**: Could any boxed element work as free-floating text instead?
@@ -702,7 +704,7 @@ throwaway 2-element file first and confirm it produces a PNG.
 12. **Typography hierarchy**: Are font size and color creating visual hierarchy (reducing need for boxes)?
 
 ### Structural
-13. **Connections**: Every relationship has an arrow or line
+13. **Connections**: Flows/transitions have meaningful connections; spatial diagrams use intentional containment/alignment
 14. **Flow**: Clear visual path for the eye to follow
 15. **Hierarchy**: Important elements are larger/more isolated
 
